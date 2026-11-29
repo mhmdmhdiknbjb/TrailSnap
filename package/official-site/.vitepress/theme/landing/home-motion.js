@@ -142,7 +142,7 @@ export function initHome(root, options = {}) {
       panel.classList.remove('expanded')
       const button = panel.querySelector('[data-expand]')
       if (button) {
-        button.textContent = '全屏查看'
+        button.textContent = 'نمای تمام‌صفحه'
         button.setAttribute('aria-expanded', 'false')
       }
     })
@@ -155,7 +155,7 @@ export function initHome(root, options = {}) {
       const panel = root.querySelector('#' + button.dataset.expand)
       if (!panel) return
       const expanded = panel.classList.toggle('expanded')
-      button.textContent = expanded ? '退出全屏 ×' : '全屏查看'
+      button.textContent = expanded ? 'خروج از تمام‌صفحه ×' : 'نمای تمام‌صفحه'
       button.setAttribute('aria-expanded', String(expanded))
       body.style.overflow = expanded ? 'hidden' : ''
       if (panel.id === 'live-map-shell') panel.style.width = ''
@@ -226,7 +226,7 @@ export function initHome(root, options = {}) {
   /* Search demo: a quiet typewriter in the capability card              */
   /* ------------------------------------------------------------------ */
   const typed = q('#search-typed')
-  const queries = ['海边看日落的照片', '去年冬天，山里的雪', '和家人一起的晚餐', '在湖边散步的下午']
+  const queries = ['عکس‌های غروب کنار دریا', 'برف کوهستان در زمستان گذشته', 'شام در کنار خانواده', 'پیاده‌روی عصرانه کنار دریاچه']
   let typeTimer = 0
   let queryIndex = 0
   let charIndex = 0

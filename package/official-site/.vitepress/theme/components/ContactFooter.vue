@@ -1,18 +1,19 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useData } from 'vitepress'
+const props = defineProps<{ persian?: boolean }>()
 const { lang } = useData()
 const english = computed(() => lang.value.startsWith('en'))
 const active = ref<{ name: string; image: string } | null>(null)
 const channels = [
-  { name: '微信交流群', image: 'https://blog.siyuan.ink/static/img/d0152729ef648e64a1ed5194d4af4a3c.å¾®ä¿¡å¾ç_20261101232924_32_560.webp' },
-  { name: 'QQ 交流群', image: 'https://blog.siyuan.ink/static/img/51b2cc72642406a33b42b572203a173c.qq_group.webp' },
+  { name: props.persian ? 'گروه وی‌چت' : '微信交流群', image: 'https://blog.siyuan.ink/static/img/d0152729ef648e64a1ed5194d4af4a3c.å¾®ä¿¡å¾ç_20261101232924_32_560.webp' },
+  { name: props.persian ? 'گروه QQ' : 'QQ 交流群', image: 'https://blog.siyuan.ink/static/img/51b2cc72642406a33b42b572203a173c.qq_group.webp' },
 ]
 const socialLinks = [
-  { key: 'douyin', name: '抖音', icon: '/icons/douyin.svg', image: '/qrcodes/douyin_qr.webp' },
-  { key: 'wechat', name: '微信公众号 · 忆墨痕', icon: '/icons/wechat.svg', image: '/qrcodes/wechat_official_account_qr.webp' },
-  { key: 'xiaohongshu', name: '小红书', icon: '/icons/xiaohongshu.svg', image: '/qrcodes/xiaohongshu_qr.jpg' },
-  { key: 'bilibili', name: '哔哩哔哩', icon: '/icons/bilibili.svg', image: '/qrcodes/bilibili_qr.webp' },
+  { key: 'douyin', name: props.persian ? 'دویین' : '抖音', icon: '/icons/douyin.svg', image: '/qrcodes/douyin_qr.webp' },
+  { key: 'wechat', name: props.persian ? 'حساب رسمی وی‌چت' : '微信公众号 · 忆墨痕', icon: '/icons/wechat.svg', image: '/qrcodes/wechat_official_account_qr.webp' },
+  { key: 'xiaohongshu', name: props.persian ? 'شیائوهونگ‌شو' : '小红书', icon: '/icons/xiaohongshu.svg', image: '/qrcodes/xiaohongshu_qr.jpg' },
+  { key: 'bilibili', name: props.persian ? 'بیلی‌بیلی' : '哔哩哔哩', icon: '/icons/bilibili.svg', image: '/qrcodes/bilibili_qr.webp' },
 ]
 function open(channel: typeof channels[number], event: Event) {
   active.value = channel
@@ -24,24 +25,24 @@ function open(channel: typeof channels[number], event: Event) {
 <template>
   <footer class="contact-footer">
     <div class="contact-grid">
-      <div class="contact-brand"><a href="/" aria-label="行影集首页"><img src="/logo.svg" alt="" width="36" height="36"><strong>行影集 <small>TRAILSNAP</small></strong></a><p>{{ english ? 'A private home for your photos and memories.' : '整理照片，珍藏日常与远方' }}</p><a href="mailto:sixyuan044@gmail.com">sixyuan044@gmail.com ↗</a></div>
-      <div><h2>{{ english ? 'Explore' : '产品与支持' }}</h2><nav><a :href="english ? '/en/download' : '/download'">{{ english ? 'Download' : '下载行影集' }}</a><a :href="english ? '/en/docs/guide/install' : '/docs/guide/install'">{{ english ? 'Documentation' : '使用文档' }}</a><a :href="english ? '/en/docs/guide/changelog' : '/docs/guide/changelog'">{{ english ? 'Changelog' : '更新日志' }}</a><a href="https://feedback.trailsnap.cn/" target="_blank" rel="noopener">{{ english ? 'Feedback' : '建议与反馈' }} ↗</a></nav></div>
-      <div><h2>{{ english ? 'Community & source' : '交流与共建' }}</h2><nav class="contact-channels"><button v-for="channel in channels" :key="channel.name" type="button" aria-haspopup="dialog" @click="open(channel, $event)">{{ channel.name }} <span aria-hidden="true">⌑</span></button><a href="https://github.com/LC044/TrailSnap" target="_blank" rel="noopener">GitHub ↗</a><a href="https://atomgit.com/LC044/TrailSnap" target="_blank" rel="noopener">AtomGit ↗</a><a href="https://github.com/LC044/TrailSnap/blob/master/LICENSE" target="_blank" rel="noopener">AGPL-3.0 ↗</a></nav></div>
-      <div class="contact-follow"><h2>{{ english ? 'Follow us' : '关注我们' }}</h2><div class="social-links">
+      <div class="contact-brand"><a href="/" :aria-label="persian ? 'صفحهٔ اصلی TrailSnap' : '行影集首页'"><img src="/logo.svg" alt="" width="36" height="36"><strong>{{ persian ? 'TrailSnap' : '行影集' }} <small v-if="!persian">TRAILSNAP</small></strong></a><p>{{ persian ? 'عکس‌ها را مرتب کنید و خاطرات روزمره و سفر را نگه دارید.' : english ? 'A private home for your photos and memories.' : '整理照片，珍藏日常与远方' }}</p><a href="mailto:sixyuan044@gmail.com">sixyuan044@gmail.com ↗</a></div>
+      <div><h2>{{ persian ? 'محصول و پشتیبانی' : english ? 'Explore' : '产品与支持' }}</h2><nav><a :href="english ? '/en/download' : '/download'">{{ persian ? 'دانلود TrailSnap' : english ? 'Download' : '下载行影集' }}</a><a :href="english ? '/en/docs/guide/install' : '/docs/guide/install'">{{ persian ? 'مستندات' : english ? 'Documentation' : '使用文档' }}</a><a :href="english ? '/en/docs/guide/changelog' : '/docs/guide/changelog'">{{ persian ? 'تغییرات نسخه‌ها' : english ? 'Changelog' : '更新日志' }}</a><a href="https://feedback.trailsnap.cn/" target="_blank" rel="noopener">{{ persian ? 'پیشنهادها و بازخورد' : english ? 'Feedback' : '建议与反馈' }} ↗</a></nav></div>
+      <div><h2>{{ persian ? 'جامعه و مشارکت' : english ? 'Community & source' : '交流与共建' }}</h2><nav class="contact-channels"><button v-for="channel in channels" :key="channel.name" type="button" aria-haspopup="dialog" @click="open(channel, $event)">{{ channel.name }} <span aria-hidden="true">⌑</span></button><a href="https://github.com/LC044/TrailSnap" target="_blank" rel="noopener">GitHub ↗</a><a href="https://atomgit.com/LC044/TrailSnap" target="_blank" rel="noopener">AtomGit ↗</a><a href="https://github.com/LC044/TrailSnap/blob/master/LICENSE" target="_blank" rel="noopener">AGPL-3.0 ↗</a></nav></div>
+      <div class="contact-follow"><h2>{{ persian ? 'ما را دنبال کنید' : english ? 'Follow us' : '关注我们' }}</h2><div class="social-links">
         <div v-for="link in socialLinks" :key="link.key" class="social-item" :data-social="link.key">
           <button class="social-trigger" type="button" :aria-label="link.name" :aria-describedby="`social-qr-${link.key}`" aria-haspopup="dialog" @click="open(link, $event)"><img :src="link.icon" alt="" width="42" height="42" loading="lazy"></button>
-          <div :id="`social-qr-${link.key}`" class="social-qr" role="tooltip"><img :src="link.image" :alt="`${link.name}二维码`" loading="lazy"><span>{{ link.name }}</span></div>
+          <div :id="`social-qr-${link.key}`" class="social-qr" role="tooltip"><img :src="link.image" :alt="persian ? `کد QR ${link.name}` : `${link.name}二维码`" loading="lazy"><span>{{ link.name }}</span></div>
         </div>
       </div></div>
     </div>
-    <div class="contact-bottom"><span>© {{ new Date().getFullYear() }} TrailSnap 行影集</span><span>{{ english ? 'Your photos and memories, always yours.' : '照片与回忆，始终属于你' }}</span></div>
+    <div class="contact-bottom"><span>© {{ new Date().getFullYear() }} TrailSnap<span v-if="!persian"> 行影集</span></span><span>{{ persian ? 'عکس‌ها و خاطراتتان همیشه متعلق به خودتان‌اند.' : english ? 'Your photos and memories, always yours.' : '照片与回忆，始终属于你' }}</span></div>
     <div class="contact-registration">
-      <a href="https://beian.miit.gov.cn/#/Integrated/recordQuery" target="_blank" rel="noopener noreferrer">陕ICP备2023017789号</a>
-      <a href="https://blog.siyuan.ink/category/%E8%A1%8C%E5%BD%B1%E9%9B%86" target="_blank" rel="noopener noreferrer">陕公网安备61019002002696号</a>
+      <a href="https://beian.miit.gov.cn/#/Integrated/recordQuery" target="_blank" rel="noopener noreferrer">{{ persian ? 'ثبت ICP شانشی 2023017789' : '陕ICP备2023017789号' }}</a>
+      <a href="https://blog.siyuan.ink/category/%E8%A1%8C%E5%BD%B1%E9%9B%86" target="_blank" rel="noopener noreferrer">{{ persian ? 'ثبت امنیت شبکهٔ شانشی 61019002002696' : '陕公网安备61019002002696号' }}</a>
     </div>
     <dialog class="contact-dialog" aria-labelledby="contact-dialog-title" @click="($event.target === $event.currentTarget) && ($event.currentTarget as HTMLDialogElement).close()">
-      <form method="dialog"><button class="contact-close" aria-label="关闭二维码">×</button></form>
-      <template v-if="active"><h2 id="contact-dialog-title">{{ active.name }}</h2><img :src="active.image" :alt="`${active.name}二维码`"><p>使用对应应用扫码关注或加入</p></template>
+      <form method="dialog"><button class="contact-close" :aria-label="persian ? 'بستن کد QR' : '关闭二维码'">×</button></form>
+      <template v-if="active"><h2 id="contact-dialog-title">{{ active.name }}</h2><img :src="active.image" :alt="persian ? `کد QR ${active.name}` : `${active.name}二维码`"><p>{{ persian ? 'برای دنبال کردن یا پیوستن، کد را با برنامهٔ مربوط اسکن کنید.' : '使用对应应用扫码关注或加入' }}</p></template>
     </dialog>
   </footer>
 </template>

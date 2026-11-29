@@ -93,11 +93,11 @@ onBeforeUnmount(() => { disposed = true; controller.abort(); observer?.disconnec
 
 <template>
   <div ref="host" class="footprint-puzzle">
-    <canvas ref="canvas" role="img" :aria-label="active ? `${active}的照片拼图` : '全国足迹拼图，照片按省份排列'" @click="choose" />
-    <p v-if="state === 'loading'" class="puzzle-state" role="status">正在拼起旅途中的照片…</p>
-    <div v-if="state === 'error'" class="puzzle-state" role="alert">拼图暂时无法加载 <button type="button" @click="load">重试</button></div>
-    <button v-if="active" class="puzzle-back" type="button" @click="active = null; schedule()">← 全国足迹</button>
-    <span v-if="state === 'ready'" class="puzzle-source">{{ active || `${regionCount} 个省级地区` }} · 地图拼图</span>
+    <canvas ref="canvas" role="img" :aria-label="active ? `پازل عکس‌های ${active}` : 'پازل سفرها، با عکس‌های مرتب‌شده بر اساس استان'" @click="choose" />
+    <p v-if="state === 'loading'" class="puzzle-state" role="status">در حال چیدن عکس‌های سفر…</p>
+    <div v-if="state === 'error'" class="puzzle-state" role="alert">بارگیری پازل ممکن نشد <button type="button" @click="load">تلاش دوباره</button></div>
+    <button v-if="active" class="puzzle-back" type="button" @click="active = null; schedule()">→ همهٔ استان‌ها</button>
+    <span v-if="state === 'ready'" class="puzzle-source">{{ active || `${regionCount} استان` }} · پازل نقشه</span>
   </div>
 </template>
 

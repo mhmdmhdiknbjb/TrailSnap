@@ -3910,3 +3910,47 @@ html {
     clip-path: circle(150vmax at var(--theme-x, 50%) var(--theme-y, 50%));
   }
 }
+
+@font-face {
+  font-family: Vazirmatn;
+  src: url("/fonts/Vazirmatn-variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+.trailsnap-home[dir="rtl"] {
+  --serif: var(--sans);
+  --sans: Vazirmatn, Tahoma, Arial, system-ui, sans-serif;
+  --mono: var(--sans);
+  text-align: start;
+}
+
+.trailsnap-home[dir="rtl"] :is(h1, h2, h3, p, a, button, span, small, strong, li, cite) {
+  letter-spacing: normal;
+}
+
+.trailsnap-home[dir="rtl"] :is(.memory-tabs button, .contact-footer button) {
+  text-align: start;
+}
+
+.trailsnap-home[dir="rtl"] :is(.mobile-demo, .panel-actions) {
+  margin-left: 0;
+  margin-inline-start: auto;
+}
+
+.trailsnap-home[dir="rtl"] .diary-quote {
+  padding: 4px 18px 4px 0;
+  border-left: 0;
+  border-right: 1px solid var(--accent);
+}
+
+@media (max-width: 760px) {
+  .trailsnap-home[dir="rtl"] .section-note {
+    text-align: start;
+  }
+}
+
+.trailsnap-home[dir="rtl"] .contact-footer h2 {
+  font-family: var(--sans);
+}
