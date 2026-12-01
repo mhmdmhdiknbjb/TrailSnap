@@ -3,8 +3,10 @@ import os
 import secrets
 from datetime import timedelta, datetime
 from typing import Any
+from uuid import uuid4
 from fastapi import APIRouter, Depends, Header, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from app.crud import user as crud_user
 from app.schemas.user import (
@@ -16,6 +18,7 @@ from app.schemas.user import (
     LogResetCodeConfirm
 )
 from app.schemas.token import Token
+from app.schemas.planner_credentials import PlannerCredentials
 from app.core import security
 from app.core.config_manager import config_manager
 from app.core.system_config import system_config
@@ -91,6 +94,45 @@ def login_access_token(
         ),
         "token_type": "bearer",
     }
+
+@router.post("/planner-session", response_model=BaseResponse[Token])
+def create_planner_session(
+    payload: PlannerCredentials,
+    db: Session = Depends(get_db),
+) -> BaseResponse[Token]:
+    email = str(payload.email).lower()
+    user = crud_user.get_by_planner_email(db, email)
+    if user is None:
+        if not (system_config.config.security.allow_registration or os.environ.get("PLANNER_ALLOW_SIGNUP") == "1"):
+            raise HTTPException(status_code=403, detail="Registration is disabled")
+        password_length = len(payload.password.encode("utf-8"))
+        if len(payload.password) < 6 or password_length > 72 or "\x00" in payload.password:
+            raise HTTPException(status_code=422, detail="Invalid password length")
+
+        try:
+            user = crud_user.create(db, UserCreate(
+                email=email,
+                username=f"planner-{uuid4().hex}",
+                nickname=email.split("@", 1)[0][:80],
+                password=payload.password,
+                is_superuser=False,
+            ))
+        except IntegrityError:
+            db.rollback()
+            user = crud_user.get_by_planner_email(db, email)
+            if user is None:
+                raise
+            user = crud_user.authenticate_user(db, user, payload.password)
+    else:
+        user = crud_user.authenticate_user(db, user, payload.password)
+
+    if not user or not user.is_active:
+        raise HTTPException(status_code=401, detail="Invalid credentials")
+
+    return BaseResponse.success(Token(
+        access_token=security.create_access_token({"sub": str(user.id)}),
+        token_type="bearer",
+    ))
 
 @router.post("/register", response_model=UserResponse)
 def register_user(

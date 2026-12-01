@@ -3,7 +3,7 @@ from uuid import UUID
 from datetime import datetime, timedelta
 
 from fastapi import HTTPException
-from sqlalchemy import or_
+from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
 from app.core.config_manager import config_manager
@@ -24,6 +24,14 @@ def get(db: Session, id: Union[int, str, UUID]) -> Optional[User]:
 
 def get_by_email(db: Session, email: str) -> Optional[User]:
     return db.query(User).filter(User.email == email).first()
+
+def get_by_planner_email(db: Session, email: str) -> Optional[User]:
+    return (
+        db.query(User)
+        .filter(func.lower(User.email) == email)
+        .order_by((User.email == email).desc(), User.id)
+        .first()
+    )
 
 def get_by_username(db: Session, username: str) -> Optional[User]:
     return db.query(User).filter(User.username == username).first()
@@ -85,6 +93,10 @@ def authenticate(db: Session, email: str, password: str) -> Optional[User]:
     if not user:
         return None
     
+    return authenticate_user(db, user, password)
+
+
+def authenticate_user(db: Session, user: User, password: str) -> Optional[User]:
     # Check lockout
     if user.lockout_until and user.lockout_until > datetime.now():
         return None # Caller should handle specific lockout message by checking user state if auth fails

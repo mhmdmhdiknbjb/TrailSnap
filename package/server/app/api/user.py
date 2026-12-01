@@ -4,7 +4,8 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from app.schemas.user import UserCreate, UserResponse, UserUpdateMe
 from app.crud.user import create, reset_password, delete
-from app.dependencies import get_db
+from app.dependencies import BaseResponse, get_db
+from app.schemas.planner_profile import PlannerProfile, PlannerProfileInput
 from app.api import deps
 from app.db.models.user import User
 from app.db.models.photo import Photo
@@ -119,3 +120,24 @@ def delete_user(
         raise HTTPException(status_code=403, detail="The user doesn't have enough privileges")
 
     return delete(db, user_id)
+
+@router.get("/me/planner-profile", response_model=BaseResponse[PlannerProfile])
+def read_planner_profile(current_user: User = Depends(deps.get_current_user)):
+    profile = (current_user.settings or {}).get("planner_profile") or {}
+    return BaseResponse.success(PlannerProfile.model_validate({
+        "display_name": current_user.nickname or current_user.username or "",
+        **profile,
+    }))
+
+
+@router.put("/me/planner-profile", response_model=BaseResponse[PlannerProfile])
+def save_planner_profile(
+    payload: PlannerProfileInput,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(deps.get_current_user),
+):
+    profile = PlannerProfile(**payload.model_dump(), completed=True)
+    current_user.nickname = profile.display_name
+    current_user.settings = {**(current_user.settings or {}), "planner_profile": profile.model_dump()}
+    db.commit()
+    return BaseResponse.success(profile)

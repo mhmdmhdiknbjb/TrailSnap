@@ -33,7 +33,8 @@ from app.api import (
     user, train_ticket, flight_ticket, album, index, settings, face, ocr,
     location, location_stats, search, classification, system, media, stats, photo, tasks,
     annual_report, auth, deps, agent, agent_token, toolbox, metadata, nav, guess_city, storage,
-    notification, moment, swipe_filter, ai_artifact, agent_action, memory, relations, chapter, daily_frame
+    notification, moment, swipe_filter, ai_artifact, agent_action, memory, relations, chapter, daily_frame, planner,
+    planner_catalog,
 )
 from railway.api import router as railway_router
 from app.core.logger import setup_logging
@@ -200,6 +201,8 @@ async def lifespan(app: FastAPI):
         )
     from railway.history_sync import register_history_sync
     register_history_sync(job_scheduler)
+    from app.service.catalog_cli import register_catalog_jobs
+    app.state.catalog_live = register_catalog_jobs(job_scheduler)
     job_scheduler.start()
     app.state.job_scheduler = job_scheduler
 
@@ -442,6 +445,8 @@ def discovery_info():
 app.include_router(auth.router, prefix="/auth", tags=["Auth"])
 app.include_router(agent_token.router, prefix="/tokens", tags=["Tokens"])
 app.include_router(user.router, prefix="/users", tags=["Users"])
+app.include_router(planner.router)
+app.include_router(planner_catalog.router)
 app.include_router(train_ticket.router, prefix="/train-ticket", tags=["train-ticket"])
 from app.api import ticket_wallet
 app.include_router(ticket_wallet.router, prefix="/ticket-wallet", tags=["Ticket wallet"])

@@ -1,10 +1,37 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { useData } from 'vitepress'
 import '../landing/home.css'
+import { plannerFlowUrl, requestPlannerProfile } from '../plannerProfile'
 
 const { isDark } = useData()
 const themeLabel = computed(() => isDark.value ? 'تغییر به تم روشن' : 'تغییر به تم تیره')
+
+async function toggleTheme(event: MouseEvent) {
+  const button = event.currentTarget as HTMLButtonElement
+  const next = !isDark.value
+
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    isDark.value = next
+    return
+  }
+
+  if (!document.startViewTransition) {
+    isDark.value = next
+    await nextTick()
+    button.closest('.gathering-home')?.animate?.([{ opacity: .8 }, { opacity: 1 }], 260)
+    return
+  }
+
+  const rect = button.getBoundingClientRect()
+  const root = document.documentElement
+  root.style.setProperty('--theme-x', `${rect.left + rect.width / 2}px`)
+  root.style.setProperty('--theme-y', `${rect.top + rect.height / 2}px`)
+  document.startViewTransition(async () => {
+    isDark.value = next
+    await nextTick()
+  })
+}
 
 const featureGrid = ref<HTMLElement | null>(null)
 let motionObserver: IntersectionObserver | undefined
@@ -39,6 +66,19 @@ async function startPlan(event: MouseEvent) {
   event.preventDefault()
   let destination = loginToCreatePlanUrl
   try {
+    if (!appOrigin) {
+      const token = localStorage.getItem('user_token')
+      if (token) {
+        const { profile } = await requestPlannerProfile(token)
+        if (profile) {
+          window.location.assign(profile.completed ? createPlanUrl : plannerFlowUrl('/complete-profile', createPlanPath))
+          return
+        }
+      }
+      window.location.assign(destination)
+      return
+    }
+
     const response = await fetch(appOrigin + '/api/auth/session', {
       credentials: 'include',
       headers: { Accept: 'application/json' },
@@ -176,7 +216,8 @@ const featurePhotos = [
           <a href="#features">امکانات</a>
         </nav>
         <div class="nav-actions">
-          <button class="theme-toggle" type="button" :aria-pressed="isDark" :aria-label="themeLabel" :title="themeLabel" @click="isDark = !isDark">
+          <a class="gather-nav-login" :href="loginUrl">ورود</a>
+          <button class="theme-toggle" type="button" :aria-pressed="isDark" :aria-label="themeLabel" :title="themeLabel" @click="toggleTheme">
             <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.5 8.5 0 1 0 20 14.2Z" /></svg>
             <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" /><path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7" /></svg>
           </button>
@@ -207,19 +248,19 @@ const featurePhotos = [
               </div>
               <div class="gathering-preview">
                 <div class="gather-preview-head">
-                  <h2>قرار جمعه</h2>
+                  <h2>قرار این هفته</h2>
                   <span>۵ نفر</span>
                 </div>
                 <p class="gather-preview-note">برآورد هزینه برای هر نفر</p>
                 <div class="gather-option is-selected">
-                  <div><strong>کافه</strong><p>جمعه، ساعت ۸ شب</p></div>
-                  <div><strong>۳۵۰٬۰۰۰ تومان</strong><p>گزینهٔ منتخب</p></div>
+                  <div><strong><a href="https://davvvat.ir/event/1d49444610" target="_blank" rel="noopener noreferrer">کارگاه پرترهٔ رخ‌کشون</a></strong><p>پنجشنبه، ساعت ۱۰ · سنایی</p></div>
+                  <div><strong>رایگان</strong><p>گزینهٔ منتخب</p></div>
                 </div>
                 <div class="gather-option">
-                  <div><strong>شام</strong><p>جمعه، ساعت ۸:۳۰ شب</p></div>
-                  <div><strong>۴۵۰٬۰۰۰ تومان</strong><p>گزینهٔ دوم</p></div>
+                  <div><strong>تئاتر، خیابان‌گردی و کافه</strong><p>جمعه، ساعت ۱۸ · تئاتر شهر تا ایرانشهر</p></div>
+                  <div><strong class="gather-option-price">۱٬۲۰۰٬۰۰۰&nbsp;تومان</strong><p>گزینهٔ دوم</p></div>
                 </div>
-                <p class="gather-preview-confirm"><span aria-hidden="true">✓</span> تأییدیهٔ نمونه برای میز پنج‌نفرهٔ کافه</p>
+                <p class="gather-preview-confirm"><span aria-hidden="true">✓</span> نمونهٔ ثبت‌نام کارگاه برای ۵ نفر</p>
               </div>
             </div>
           </div>
@@ -307,7 +348,6 @@ const featurePhotos = [
         </div>
         <div class="gather-footer-bottom">
           <small>© {{ new Date().getFullYear().toLocaleString('fa-IR', { useGrouping: false }) }} دورهمی‌یار</small>
-          <a class="gather-footer-credits" href="/iran/credits.txt">منابع عکس‌ها</a>
           <a class="gather-footer-back" href="#gathering-top">بازگشت به بالا <span aria-hidden="true">↑</span></a>
         </div>
       </div>
@@ -359,7 +399,9 @@ const featurePhotos = [
 .gather-preview-note { margin: 1rem 0 .45rem; }
 .gather-option { padding: .85rem; border: 1px solid var(--line); border-radius: 12px; margin-bottom: .6rem; background: var(--surface); }
 .gather-option.is-selected { border-color: var(--teal); }
-.gather-option > div:last-child { text-align: end; }
+.gather-option > div:first-child { min-width: 0; }
+.gather-option > div:last-child { flex-shrink: 0; text-align: end; }
+.gather-option-price { display: inline-block; white-space: nowrap; }
 .gather-preview-confirm { margin-top: 1rem; color: var(--teal); font-weight: 700; }
 .gathering-hero .hero-title {
   font-size: clamp(1.95rem, 4.3vw, 4.2rem);
@@ -535,8 +577,8 @@ const featurePhotos = [
 .gather-footer-start .btn { width: 100%; min-height: 44px; padding-inline: .65rem; }
 .gather-footer-bottom {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  grid-template-areas: "copyright credits back";
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "copyright back";
   align-items: center;
   gap: .75rem;
   border-block-start: 1px solid var(--line);
@@ -544,7 +586,6 @@ const featurePhotos = [
   color: var(--muted);
 }
 .gather-footer-bottom small { grid-area: copyright; }
-.gather-footer-credits { grid-area: credits; }
 .gather-footer-back { grid-area: back; justify-self: end; }
 .gather-footer-bottom a { display: inline-flex; align-items: center; gap: .4rem; }
 .gather-footer-bottom span {
@@ -567,7 +608,7 @@ const featurePhotos = [
   .gather-footer-identity .gather-mark { width: 2.1rem; height: 2.1rem; }
   .gather-footer-bottom {
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "credits back" "copyright copyright";
+    grid-template-areas: "copyright back";
   }
   .gather-footer-bottom small { text-align: center; }
 }
@@ -887,4 +928,7 @@ const featurePhotos = [
   .trailsnap-home .gathering-hero { padding-block-start: 4.6rem; }
 }
 .gather-phrase { white-space: nowrap; }
+.gathering-home .nav-actions { gap: .45rem; }
+.gather-nav-login { display: inline-flex; align-items: center; min-height: 44px; padding-inline: .5rem; white-space: nowrap; }
+.gather-nav-login:hover { color: var(--accent); }
 </style>

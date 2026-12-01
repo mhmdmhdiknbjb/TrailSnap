@@ -1,0 +1,56 @@
+{
+  "places": [
+    {
+      "city": "تهران",
+      "external_id": "venue/خانه-دی-نژادکی-۳",
+      "url": "https://davvvat.ir/event/1d49444610/دورهمی-طراحی-پرتره-رخکشون",
+      "name": "خانه دی",
+      "category": "event_venue",
+      "address": "خیابان میزاری شیرازی، خیابان نژادکی، پلاک ۳، خانه دی",
+      "neighborhood": "سنایی"
+    }
+  ],
+  "events": [
+    {
+      "city": "تهران",
+      "external_id": "1d49444610",
+      "url": "https://davvvat.ir/event/1d49444610/دورهمی-طراحی-پرتره-رخکشون",
+      "title": "دورهمی طراحی پرتره رخ‌کشون",
+      "category": "workshop"
+    },
+    {
+      "city": "تهران",
+      "external_id": "ba7ceee2b7",
+      "url": "https://davvvat.ir/event/ba7ceee2b7/رونمایی-و-جشن-امضای-کتاب-سورآباد",
+      "title": "رونمایی و جشن امضای کتاب سورآباد",
+      "category": "city_event"
+    }
+  ],
+  "sessions": [
+    {
+      "city": "تهران",
+      "external_id": "1d49444610#first",
+      "event_external_id": "1d49444610",
+      "place_external_id": "venue/خانه-دی-نژادکی-۳",
+      "url": "https://davvvat.ir/event/1d49444610/دورهمی-طراحی-پرتره-رخکشون",
+      "venue_name": "خانه دی",
+      "venue_address": "خیابان میزاری شیرازی، خیابان نژادکی، پلاک ۳، خانه دی",
+      "calendar": "jalali",
+      "starts_at": "۱۴۰۵-۰۹-۱۲T۱۰:۰۰",
+      "ends_at": "۱۴۰۵-۰۹-۱۲T۱۳:۰۰",
+      "price_unit": "toman",
+      "price": 0
+    },
+    {
+      "city": "تهران",
+      "external_id": "ba7ceee2b7#first",
+      "event_external_id": "ba7ceee2b7",
+      "url": "https://davvvat.ir/event/ba7ceee2b7/رونمایی-و-جشن-امضای-کتاب-سورآباد",
+      "venue_address": "خیابان کارگر شمالی، تقاطع بزرگراه گمنام، خیابان چهارم، پلاک ۲",
+      "calendar": "jalali",
+      "starts_at": "۱۴۰۵-۰۹-۱۲T۱۷:۰۰",
+      "ends_at": "۱۴۰۵-۰۹-۱۲T۲۲:۰۰",
+      "price": 0
+    }
+  ]
+}

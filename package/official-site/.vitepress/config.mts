@@ -47,7 +47,15 @@ export default defineConfig({
       md.use(groupIconMdPlugin)
     }
   },
-  vite: { 
+  vite: {
+    server: {
+      proxy: {
+        '/api': {
+          target: process.env.PLANNER_API_ORIGIN || 'http://127.0.0.1:8000',
+          rewrite: path => path.replace(/^\/api(?=\/)/, ''),
+        },
+      },
+    },
     plugins: [
       groupIconVitePlugin(), //代码组图标
       aiDocsPlugin()
